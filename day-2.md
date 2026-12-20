@@ -4,7 +4,7 @@ Start with the integer `NaiveVector` you built on [Day 1](day-1.md). Today you w
 
 ## AI: aim for 0
 
-Aim for **AI:0** in the [0rwx framework](https://0rwx.com/): work through the exercise yourself. **AI:r guidance is fine when needed** to find your way around the standard library, understand C++ syntax, investigate a bug, or suggest additional test cases in plain language.
+Aim for **[AI:0](https://0rwx.com/)** in the [0rwx framework](https://0rwx.com/): work through the exercise yourself. **[AI:r](https://0rwx.com/) guidance is fine when needed** to find your way around the standard library, understand C++ syntax, investigate a bug, or suggest additional test cases in plain language.
 
 **Write every test and every line of implementation yourself.** Ask for hints and explanations without code, and do not accept AI code completions. Retyping an AI-generated solution does not make the design your own.
 
