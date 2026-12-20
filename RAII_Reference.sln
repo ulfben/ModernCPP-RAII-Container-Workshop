@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36518.9 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "RAII_2025", "RAII_2025.vcxproj", "{F147AA06-2186-41AB-BF6E-5FDF2F5DED06}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "RAII_Reference", "RAII_Reference.vcxproj", "{F147AA06-2186-41AB-BF6E-5FDF2F5DED06}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
