@@ -1,6 +1,7 @@
 #include <algorithm>      // std::fill, std::copy, std::equal, std::lexicographical_compare_three_way
 #include <cassert>        // assert, catching bugs in debug builds
 #include <compare>        // three-way comparison
+#include <cstddef>        // std::size_t
 #include <concepts>       // std::regular, std::three_way_comparable
 #include <initializer_list>
 #include <iterator>       // std::distance
@@ -19,7 +20,7 @@ public:
 	using value_type = T;
 	using iterator = T*;
 	using const_iterator = const T*;
-	using size_type = size_t;
+	using size_type = std::size_t;
 	using reference = T&;
 	using const_reference = const T&;
 	using pointer = T*;
@@ -47,7 +48,7 @@ public:
 	template<std::forward_iterator It>
 	Vec(It first, It last)
 		: Vec(std::ranges::distance(first, last)){
-		[[gsl::suppress(stl.1, "copy destination is sized correctly by the delegating constructor")]]
+		[[gsl::suppress("stl.1", "copy destination is sized correctly by the delegating constructor")]]
 		std::copy(first, last, begin());
 	}
 
@@ -65,30 +66,30 @@ public:
 		: _data(std::exchange(that._data, nullptr))
 		, _size(std::exchange(that._size, 0)){}
 
-	// assignment operator using the copy-and-swap idiom, with a twist.
-	// 'that' is passed by-value, using either copy- or move-construction.
-	// Provides the strong guarantee and is kind of noexcept, as the argument
-	// is constructed before entering the function body. :P 
+	// Moving into a temporary empties the source. Swapping then gives us
+	// its array, and the temporary releases our previous array.
 	Vec& operator=(Vec&& that) noexcept{
-		swap(that);
+		Vec temp(std::move(that));
+		swap(temp);
 		return *this;
 	}
 
+	// Copy before replacing the old array to provide the strong guarantee.
 	Vec& operator=(const Vec& that){
 		auto temp(that);
 		swap(temp);
 		return *this;
 	}
 
-	//equality operator, to satisfy std::regular
-	bool operator==(const Vec& that) const noexcept{
+	// Equality makes Vec a regular type. A generic element comparison may throw.
+	bool operator==(const Vec& that) const {
 		if(size() != that.size()) return false;
 		return std::ranges::equal(*this, that);
 	}
 		
 	//three-way comparison operator, to generate all the other comparison operators for us!
 	// ... but does require that T is itself three-way comparable. Might be too much to ask.
-	auto operator<=>(const Vec& that) const noexcept {
+	auto operator<=>(const Vec& that) const requires std::three_way_comparable<T> {
 		return std::lexicographical_compare_three_way(
 			begin(), end(),
 			that.begin(), that.end()		
@@ -102,8 +103,8 @@ public:
 	auto begin() noexcept		-> iterator			{ return data(); };
 	auto begin() const noexcept -> const_iterator	{ return data(); };
 	
-	auto end() noexcept			-> iterator			{ return std::next(data(), size()); }
-	auto end() const noexcept	-> const_iterator	{ return std::next(data(), size()); }
+	auto end() noexcept			-> iterator			{ return empty() ? begin() : std::next(begin(), size()); }
+	auto end() const noexcept	-> const_iterator	{ return empty() ? begin() : std::next(begin(), size()); }
 	
 	auto size() const noexcept	-> size_type		{ return _size; }	
 	auto empty() const noexcept -> bool				{ return size() == 0; }
@@ -166,7 +167,7 @@ public:
 
 private:	
 	std::unique_ptr<value_type[]> _data = nullptr;
-	size_t _size = 0;
+	size_type _size = 0;
 };
 
 
@@ -242,6 +243,8 @@ int main(){
 		assert(dst.front() == 10);
 		assert(dst.back() == 12);
 		assert(dst.data() == old_data);
+		assert(src.empty());
+		assert(src.data() == nullptr);
 	}
 
 	// 7) Move assignment
@@ -253,7 +256,16 @@ int main(){
 		assert(dst.size() == 2);
 		assert(dst.front() == 20);
 		assert(dst.back() == 21);
-		assert(dst.data() == src_data);		
+		assert(dst.data() == src_data);
+		assert(src.empty());
+		assert(src.data() == nullptr);
+
+		src = Vec<int>(3, 42);
+		assert(src.size() == 3 && src.front() == 42);
+
+		Vec<int>& same = dst;
+		dst = std::move(same);
+		assert(dst.size() == 2 && dst.front() == 20);
 	}
 
 	// 8) Comparison operators (== and <)

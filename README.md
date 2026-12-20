@@ -1,45 +1,28 @@
-# RAII to STL-Compatible Container Workshop  
-*A two-day workshop in Modern C++ and Best Practices at Uppsala University, Campus Gotland*
+# RAII and the Design of the STL
 
-The workshop guides participants through building a small RAII-based resource manager and evolving it into a container that plays nicely with the C++ standard library.
+*A two-day workshop in [Modern C++ Best Practices](https://www.uu.se/en/study/course?query=5SD818) at Uppsala University, Campus Gotland.*
 
-The code in this repository represents **one possible outcome** of the workshop. It is meant as a **reference implementation** for students after completing the exercises.  
-It is **not** production-ready code, nor is it intended as a drop-in replacement for `std::vector` or any other standard container.
+What happens when an object that owns memory is copied, moved or destroyed? What does a type need to provide for the standard library's algorithms to work with it?
 
-The purpose is educational: to demonstrate idiomatic RAII, move semantics, exception safety, standard-library conventions, and how to design types that integrate cleanly with generic algorithms.
+Across two sessions, students build a small integer-owning class, `NaiveVector`, using Test-Driven Development. They implement the ownership operations on the first day and extend the same type with the STL interface on the second.
 
----
+## Workshop (2026 edition)
 
-## Workshop Overview
+| Session | Material | Focus |
+| --- | --- | --- |
+| Day 1 | [Build an owning type with tests](day-1.md) | RAII, the Rule of Five, invariants, deep copying, exception safety and moving ownership. |
+| Day 2 | [The Design of the STL](day-2.md) | Const-correct access, iterators, standard algorithms, value equality and regular types. |
 
-The workshop spans two days:
+The exercises begin with a new Google Test project in Visual Studio. Students develop the class one requirement at a time, checking its behaviour through tests and inspecting object lifetimes with the debugger. The Day 1 implementation carries directly into Day 2.
 
-### Day 1: RAII and the Rule of Five
+This deliberately small container lets us explore the mechanics of ownership and generic algorithms. The Rule of Zero and standard containers are the usual starting point for application code.
 
-Participants implement a minimal but correct resource manager, focusing on:
+## Further example after the workshop
 
-- Setting up a C++ project with strict code-quality enforcement.
-- Implementing exception-safe resource-handling classes (Rule of Five).
-- Understanding move semantics and rvalue references in practice.
-- Designing types with clear invariants protected by a public interface
-- Ensuring at least the Basic exception guarantee.
-- Using the debugger to step through operations and inspect object state.
+The [reference implementation](main.cpp) shows how the container idea can be extended to a generic `Vec<T>`. It uses `std::unique_ptr<T[]>` to manage the array, adds range and initializer-list constructors, and demonstrates comparison, swapping and standard-library algorithms. It is an educational example of the optional extensions.
 
-This forms the foundation for building user-defined types that behave predictably under construction, destruction, copying, and moving.
+The workshop's required integer class uses an explicit array owner, a read-only `data()` observer and free comparison functions. The generic example explores a different implementation and additional interface choices.
 
----
+To run the example, open [RAII_Reference.sln](RAII_Reference.sln) in Visual Studio 2026 with **Desktop development with C++** installed. Select **Debug | x64** to run the example's assertion checks.
 
-### Day 2: The Design of the STL
-
-Building on the day one RAII type, participants extend it into a small container that follows standard-library conventions:
-
-- Navigating cppreference.com to understand type requirements and contracts.
-- - Making the type **regular** or **semi-regular**.
-- Describing how the STL separates **data structures** from **algorithms**.
-- Adding iterator support (including type aliases) so the type works with:
-  - range-for loops  
-  - `std::find`, `std::sort`, `std::accumulate`, `std::all_of`, etc.
-- Using lambda expressions as algorithm predicates.
-- Using a debugger to verify iterator behaviour and container state.
-
-The end result is a small educational container that demonstrates the mechanics behind STL compatibility. The code sacrifices completeness for clarity, leaving space for students to experiment, extend, and improve.
+The previous edition is retained under the `2025` tag.
